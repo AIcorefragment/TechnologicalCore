@@ -1,0 +1,57 @@
+# ============================================================
+# Keil MDK 构建输出
+# ============================================================
+MDK-ARM/JOINT/
+MDK-ARM/Objects/
+MDK-ARM/Listings/
+MDK-ARM/DebugConfig/
+
+# Keil 用户配置 / 临时文件
+MDK-ARM/*.uvguix*
+MDK-ARM/*.uvoptx
+MDK-ARM/*.dep
+MDK-ARM/*.map
+MDK-ARM/*.lnp
+MDK-ARM/*.axf
+MDK-ARM/*.hex
+MDK-ARM/*.bin
+MDK-ARM/*.elf
+MDK-ARM/*.htm
+MDK-ARM/*.lst
+MDK-ARM/*.o
+MDK-ARM/*.d
+MDK-ARM/*.crf
+MDK-ARM/*.iex
+MDK-ARM/*.scvd
+MDK-ARM/uv2csolution.log
+
+# ============================================================
+# CMSIS 里用不到的组件（工程只用到 Core / Device / Include）
+# ============================================================
+Drivers/CMSIS/DSP/
+Drivers/CMSIS/NN/
+Drivers/CMSIS/Core_A/
+Drivers/CMSIS/RTOS/
+Drivers/CMSIS/RTOS2/
+Drivers/CMSIS/docs/
+
+# ============================================================
+# 暂不参与编译的队内 BSP（缺 Task_Can / App_Runtime 等依赖）
+# 以后要用时删掉这一行，并把 BSP 重新加进 Keil 工程
+# ============================================================
+BSP/
+
+# ============================================================
+# 编辑器 / 系统垃圾
+# ============================================================
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.bak
+*.orig
+*~
+*.swp
+*.log
+__pycache__/
