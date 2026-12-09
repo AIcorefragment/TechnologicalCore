@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H723xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../USB_DEVICE/App;../USB_DEVICE/Target;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../vofa/Inc;../Control/Inc</IncludePath>
+              <IncludePath>../Core/Inc;../USB_DEVICE/App;../USB_DEVICE/Target;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../vofa/Inc;../Control/Inc;..\Motor\Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -779,6 +779,44 @@
               <FileName>Control_State.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\Control\Inc\Control_State.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Task</GroupName>
+        </Group>
+        <Group>
+          <GroupName>Motor</GroupName>
+          <Files>
+            <File>
+              <FileName>Motor_Can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Motor\Src\Motor_Can.c</FilePath>
+            </File>
+            <File>
+              <FileName>Motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Motor\Src\Motor.c</FilePath>
+            </File>
+            <File>
+              <FileName>LK_driver.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Motor\Src\LK_driver.c</FilePath>
+            </File>
+            <File>
+              <FileName>Motor_Can.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Motor\Inc\Motor_Can.h</FilePath>
+            </File>
+            <File>
+              <FileName>Motor.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Motor\Inc\Motor.h</FilePath>
+            </File>
+            <File>
+              <FileName>LK_driver.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Motor\Inc\LK_driver.h</FilePath>
             </File>
           </Files>
         </Group>

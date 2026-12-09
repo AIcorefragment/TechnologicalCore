@@ -23,6 +23,7 @@ project:
         - ../Drivers/CMSIS/Include
         - ../vofa/Inc
         - ../Control/Inc
+        - ../Motor/Inc
       debug: "on"
       define:
         - USE_PWR_LDO_SUPPLY
@@ -161,5 +162,13 @@ project:
         - file: ../Control/Inc/Control_Pose.h
         - file: ../Control/Src/Control_State.c
         - file: ../Control/Inc/Control_State.h
+    - group: Motor
+      files:
+        - file: ../Motor/Src/Motor_Can.c
+        - file: ../Motor/Src/Motor.c
+        - file: ../Motor/Src/LK_driver.c
+        - file: ../Motor/Inc/Motor_Can.h
+        - file: ../Motor/Inc/Motor.h
+        - file: ../Motor/Inc/LK_driver.h
   components:
     - component: ARM::CMSIS:CORE

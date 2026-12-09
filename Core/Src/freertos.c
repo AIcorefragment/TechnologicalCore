@@ -32,6 +32,9 @@
 #include "Control_Init.h"
 #include "Control_Cmd.h"
 #include "Control_State.h"
+#include "Motor_Can.h"
+#include "Motor.h"
+#include "LK_driver.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -135,17 +138,21 @@ __weak void Task_Init(void const * argument)
   Vofa_Init(Vofa_Command_Handler);
   UART_Receiver_Start();
   Control_Init();
+  Motor_Init();      /* 注册三台电机 + 挂接收分发指针，必须在 CAN 启动前 */
+  Motor_Can_init();
+  xTaskCreate(Task_CAN,"TaskCAN",256,NULL,5,NULL);
   uint8_t rx_buffer[32];
   size_t rx_length;
   /* Infinite loop */
   for(;;)
   {
-    rx_length = UART_Receiver_Read(rx_buffer,sizeof(rx_buffer),pdMS_TO_TICKS(5));
+    rx_length = UART_Receiver_Read(rx_buffer,sizeof(rx_buffer),0);
     for (size_t i = 0; i < rx_length; i++)
     {
         Vofa_InputByte(rx_buffer[i]);
     }
 
+    Motor_Poll();
     State_Poll();
 
     if (!JustFloat_IsBusy())

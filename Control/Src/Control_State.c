@@ -33,6 +33,7 @@ void State_Random(void){
 
 void State_Go(void){
     state = STATE_RUNNING;
+    Motor_On();
 }
 
 void State_Stop(void){

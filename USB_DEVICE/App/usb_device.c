@@ -25,7 +25,7 @@
 #include "usbd_desc.h"
 #include "usbd_cdc.h"
 #include "usbd_cdc_if.h"
-
+#include "Motor_Can.h"
 /* USER CODE BEGIN Includes */
 
 /* USER CODE END Includes */
@@ -87,7 +87,6 @@ void MX_USB_DEVICE_Init(void)
 
   /* USER CODE BEGIN USB_DEVICE_Init_PostTreatment */
   HAL_PWREx_EnableUSBVoltageDetector();
-
   /* USER CODE END USB_DEVICE_Init_PostTreatment */
 }
 
