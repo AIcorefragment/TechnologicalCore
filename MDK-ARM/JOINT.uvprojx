@@ -780,6 +780,16 @@
               <FileType>5</FileType>
               <FilePath>..\Control\Inc\Control_State.h</FilePath>
             </File>
+            <File>
+              <FileName>Control_IK.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Control\Inc\Control_IK.h</FilePath>
+            </File>
+            <File>
+              <FileName>Control_IK.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Control\Src\Control_IK.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

@@ -6,6 +6,6 @@
 void Motor_Off(void);
 void Motor_DriveTo(const AIM_POSE *pose);
 void Motor_On(void);
-void Joint_SetAngle(uint8_t joint, float angle);
+void Joint_SetAngle(uint8_t j, float angle);
 
 #endif
