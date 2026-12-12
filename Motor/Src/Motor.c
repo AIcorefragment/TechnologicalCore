@@ -8,11 +8,14 @@ static void Motor_Settle(motor_t *mot);
 
 void Motor_Init(void){
     MotortypeRegister(&Arm_Motor[0],FORWARD,MOTOR_LK_MG8016,6,1,CANSEND_1);
-    MotortypeRegister(&Arm_Motor[1],FORWARD,MOTOR_LK_MG8016,6,2,CANSEND_2);
-    MotortypeRegister(&Arm_Motor[2],FORWARD,MOTOR_LK_MG8016,6,3,CANSEND_3);
+    MotortypeRegister(&Arm_Motor[1],FORWARD,MOTOR_LK_MG8016,6,2,CANSEND_1);
+    MotortypeRegister(&Arm_Motor[2],FORWARD,MOTOR_LK_MG8016,6,3,CANSEND_1);
+    
+    Arm_Motor[0].ZeroRef = 64777;
+    Arm_Motor[1].ZeroRef = 23911;
+    Arm_Motor[2].ZeroRef = 28480;
 
     for (int i=0;i<MNUM;i++){
-        Arm_Motor[i].ZeroRef = 0;
         Motor_SetLimit(&Arm_Motor[i],MOTOR_LIMIT_MIN,MOTOR_LIMIT_MAX);
     }
 
@@ -192,11 +195,21 @@ void Motor_AnglePoll(motor_t *mot){
         if(++(mot->AngleResendCnt)<MOTOR_ANGLE_RESEND_MS)return;
     }
 
+    /* 就近转 */
+    uint32_t cur_raw = mot->ZeroRef + (uint32_t)(mot->RealAngle * mot->Reductionratio * 100.0f);
+    uint32_t span = 36000u * (uint32_t)mot->Reductionratio;
+    int32_t diff = (int32_t)(raw-cur_raw);
+
+    while (diff >  (int32_t)(span / 2))diff -= (int32_t)span;
+    while (diff <= -(int32_t)(span / 2))diff += (int32_t)span;
+
+    uint8_t dir = (diff >= 0) ? 0x00 : 0x01;    // 0x00 顺时针  0x01逆时针
+
     mot->AngleResendCnt = 0;
     mot->LastSentRaw = raw;
     mot->Arrived = 0;
     mot->ArriveCnt = 0;
-    LK_SingleAngleControl_Raw(mot,raw);
+    LK_SingleAngleControl_Spd(mot,dir,MOTOR_MOVE_SPEED,raw);
 }
 
 void Motor_SetTargetAngle(motor_t *mot,float angle){

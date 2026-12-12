@@ -23,12 +23,14 @@
 #define MOTOR_SOFTSTOP_TIMEOUT 15000    /* 软停止总超时 */
 #define MOTOR_SOFTSTOP_RESEND_MS 200    /* 0xA2 重发节流 */
 
-#define MOTOR_LIMIT_MIN -85.0f
-#define MOTOR_LIMIT_MAX 85.0f
+#define MOTOR_LIMIT_MIN -179.0f
+#define MOTOR_LIMIT_MAX 179.0f
 
 #define MOTOR_ANGLE_RESEND_MS 200
 #define MOTOR_ARRIVE_TOL 0.5f
 #define MOTOR_ARRIVE_CNT 5
+
+#define MOTOR_MOVE_SPEED 20
 
 typedef enum{
     MOTOR_NONE,

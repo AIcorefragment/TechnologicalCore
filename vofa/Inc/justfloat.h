@@ -4,7 +4,7 @@
 #include "stdint.h"
 #include "stm32h7xx_hal.h"
 
-#define CH_COUNT 8  // 最大浮点通道数
+#define CH_COUNT 20  // 最大浮点通道数
 
 /* 模块状态 */
 typedef enum{

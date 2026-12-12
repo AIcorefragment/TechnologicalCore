@@ -1,4 +1,5 @@
 #include "Control_Pose.h"
+#include "Control_IK.h"
 #include "stdint.h"
 #include "stdlib.h"
 
@@ -16,7 +17,7 @@ AIM_POSE Pose_Default(void){
     AIM_POSE p;
     p.x = -100.0f;
     p.y = 200.0f;
-    p.z = 700.0f;
+    p.z = 500.0f;
     p.theta = 0.0f;
     p.phi = 90.0f;
     p.alpha = 0.0f;
@@ -57,6 +58,14 @@ AIM_POSE Pose_Random(uint8_t level){
     {
         p.theta = Rand_Range(POSE_TH_MIN, POSE_TH_MAX);
         p.phi   = Rand_Range(POSE_PH_MIN, POSE_PH_MAX);
+        
+        float zmin,zmax;
+        IK_ZWindow(p.phi, &zmin,&zmax);
+        if (zmin < POSE_Z_MIN)zmin = POSE_Z_MIN;
+        if (zmax > POSE_Z_MAX)zmax = POSE_Z_MAX;    
+        if (zmin >= zmax)zmin = zmax = (zmin + zmax) * 0.5f;
+        p.z = Rand_Range(zmin, zmax);
+
         p.alpha = Rand_Range(POSE_AL_MIN, POSE_AL_MAX);
     }
 

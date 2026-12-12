@@ -24,7 +24,7 @@ typedef enum{
 #define POSE_Z_MAX ( 700.0f)
 #define POSE_TH_MIN ( -90.0f)
 #define POSE_TH_MAX (  90.0f)
-#define POSE_PH_MIN (   0.0f)
+#define POSE_PH_MIN (   1.0f)
 #define POSE_PH_MAX (  90.0f)
 #define POSE_AL_MIN ( -45.0f)
 #define POSE_AL_MAX (  45.0f)

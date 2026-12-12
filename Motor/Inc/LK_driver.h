@@ -21,6 +21,8 @@ void LK_MotorState1_ParaHandle(motor_t*mot);
 void LK_SingleAngle_ParaHandle(motor_t *mot);
 void LK_Motor_ParaHandle(motor_t *mot);
 
+void LK_SingleAngleControl_Spd(motor_t *mot,uint8_t dir,uint16_t max_speed, uint32_t angle_control);
+
 uint32_t LK_AngleToRaw(motor_t*mot,float angle);    /* 角度换算编码器 */
 uint8_t LK_ErrorState_To_MotorErrorMask(uint8_t lk_errorState);
 

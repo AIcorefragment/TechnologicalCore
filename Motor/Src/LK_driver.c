@@ -87,6 +87,22 @@ void LK_ReadSingleAngle(motor_t *mot){
     xQueueSend(Queue_CANSend,&CANSend,0);
 }
 
+void LK_SingleAngleControl_Spd(motor_t *mot, uint8_t dir, uint16_t max_speed, uint32_t angle_control){
+    CanSend_Type CANSend = {0};
+    CANSend.Data[0] = 0xA6;
+    CANSend.Data[1] = dir;
+    CANSend.Data[2] = (uint8_t)(max_speed & 0xFF);
+    CANSend.Data[3] = (uint8_t)((max_speed >> 8) & 0xFF);
+    CANSend.Data[4] = (uint8_t)(angle_control & 0xFF);
+    CANSend.Data[5] = (uint8_t)((angle_control >> 8) & 0xFF);
+    CANSend.Data[6] = (uint8_t)((angle_control >> 16) & 0xFF);
+    CANSend.Data[7] = (uint8_t)((angle_control >> 24) & 0xFF);
+    CANSend.stdID = LK_STDID + mot->id;
+    CANSend.CANx = mot->CAN_ID;
+    xQueueSend(Queue_CANSend, &CANSend, 0);
+}
+
+
 void LK_MotorState1_ParaHandle(motor_t *mot){
     uint8_t *d = mot->FeedbackData.RxData;
     if (d[0]!=0x9A)return;
@@ -104,6 +120,9 @@ void LK_SingleAngle_ParaHandle(motor_t *mot){
 
     uint32_t circle = (uint32_t)d[4] | ((uint32_t)d[5]<<8) | ((uint32_t)d[6]<<16) | ((uint32_t)d[7]<<24);
     int32_t diff = (int32_t)(circle-mot->ZeroRef);
+    int32_t half = (int32_t)(180.0f * mot->Reductionratio * 100.0f);
+    while (diff >  half) diff -= 2*half;
+    while (diff <= -half) diff += 2*half;
     mot->RealAngle = diff*0.01f/mot->Reductionratio;
 }
 
@@ -117,6 +136,9 @@ void LK_Motor_ParaHandle(motor_t * mot){
 
 uint32_t LK_AngleToRaw(motor_t*mot,float angle){
     int32_t delta = (int32_t)(angle * mot->Reductionratio * 100.0f);
+    int32_t half = (int32_t)(180.0f * mot->Reductionratio * 100.0f);
+    while (delta >  half) delta -= 2*half;
+    while (delta <= -half) delta += 2*half;
     return (uint32_t)((int32_t)mot->ZeroRef+delta);
 }
 

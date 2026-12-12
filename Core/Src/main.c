@@ -107,8 +107,8 @@ int main(void)
   MX_UART9_Init();
   MX_TIM12_Init();
   /* USER CODE BEGIN 2 */
-  JustFloat_Init(&huart10);
-  UART_Receiver_Init(&huart10);
+  JustFloat_Init(&huart1);
+  UART_Receiver_Init(&huart1);
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

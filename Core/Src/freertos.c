@@ -35,6 +35,8 @@
 #include "Motor_Can.h"
 #include "Motor.h"
 #include "LK_driver.h"
+#include "Control_IK.h"
+#include "Control_Motor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -157,16 +159,27 @@ __weak void Task_Init(void const * argument)
 
     if (!JustFloat_IsBusy())
     {
-        const AIM_POSE *p = State_Target();
+        const AIM_POSE *tp = State_Target();
+        float ch[20];
+        ch[0] = tp->x;  ch[1] = tp->y;  ch[2] = tp->z;
+        ch[3] = tp->theta;  ch[4] = tp->phi;  ch[5] = tp->alpha;
+        ch[6] = (float)State_Get();
+        ch[7] = (float)State_Level();
 
-        float ch[8] = {
-            p->x, p->y, p->z,
-            p->theta, p->phi, p->alpha,
-            (float)State_Get(),      /* ch6: state */
-            (float)State_Level()     /* ch7: level */
-        };
+        AIM_POSE rp;
+        Pose_UpdateReal(&rp);
+        uint8_t ok = Inverse_K(tp);
+        ch[8]  = (float)ok;
+        ch[9]  = rp.x;  ch[10] = rp.y;  ch[11] = rp.z;
+        ch[12] = rp.theta;  ch[13] = rp.phi;  ch[14] = rp.alpha;
 
-        JustFloat_Send(ch, 8);
+        float pmin, pmax, zmin, zmax;
+        IK_PhiWindow(tp->z, &pmin, &pmax);
+        IK_ZWindow(tp->phi, &zmin, &zmax);
+        ch[15] = pmin;  ch[16] = pmax;
+        ch[17] = zmin;  ch[18] = zmax;
+
+        JustFloat_Send(ch, 19);
     }
     osDelay(1);
   }
