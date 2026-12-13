@@ -15,6 +15,7 @@ void State_Init(void);
 void State_Jog(POSE_AXIS axis, float value);
 void State_Random(void);
 void State_Go(void);
+void State_Home(void);
 void State_Stop(void);
 void State_SetLevel(uint8_t level);
 void State_Poll(void);

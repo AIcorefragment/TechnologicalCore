@@ -87,6 +87,14 @@ void LK_ReadSingleAngle(motor_t *mot){
     xQueueSend(Queue_CANSend,&CANSend,0);
 }
 
+void LK_ReadMotorState2(motor_t *mot){
+    CanSend_Type CANSend={0};
+    CANSend.Data[0]=0x9C;
+    CANSend.stdID = LK_STDID+mot->id;
+    CANSend.CANx = mot->CAN_ID;
+    xQueueSend(Queue_CANSend,&CANSend,0);
+}
+
 void LK_SingleAngleControl_Spd(motor_t *mot, uint8_t dir, uint16_t max_speed, uint32_t angle_control){
     CanSend_Type CANSend = {0};
     CANSend.Data[0] = 0xA6;
@@ -103,10 +111,7 @@ void LK_SingleAngleControl_Spd(motor_t *mot, uint8_t dir, uint16_t max_speed, ui
 }
 
 
-void LK_MotorState1_ParaHandle(motor_t *mot){
-    uint8_t *d = mot->FeedbackData.RxData;
-    if (d[0]!=0x9A)return;
-
+void LK_MotorState1_ParaHandle(motor_t *mot, uint8_t *d){
     mot->FeedbackData.Temperature = (int8_t)d[1];
     mot->FeedbackData.Voltage = (int16_t)(d[2]|(d[3]<<8));
     mot->FeedbackData.Current = (int16_t)(d[4]|(d[5]<<8));
@@ -114,32 +119,44 @@ void LK_MotorState1_ParaHandle(motor_t *mot){
     mot->ErrorMask |= LK_ErrorState_To_MotorErrorMask(d[7]);
 }
 
-void LK_SingleAngle_ParaHandle(motor_t *mot){
-    uint8_t *d = mot->FeedbackData.RxData;
-    if (d[0]!=0x94)return;
-
+void LK_SingleAngle_ParaHandle(motor_t *mot, uint8_t *d){
     uint32_t circle = (uint32_t)d[4] | ((uint32_t)d[5]<<8) | ((uint32_t)d[6]<<16) | ((uint32_t)d[7]<<24);
-    int32_t diff = (int32_t)(circle-mot->ZeroRef);
-    int32_t half = (int32_t)(180.0f * mot->Reductionratio * 100.0f);
-    while (diff >  half) diff -= 2*half;
-    while (diff <= -half) diff += 2*half;
-    mot->RealAngle = diff*0.01f/mot->Reductionratio;
+    mot->EncoderRaw = circle;
+
+    float single = (float)circle / 100.0f / mot->Reductionratio;
+    while (single >= 360.0f)single -= 360.0f;
+    while (single < 0.0f)single += 360.0f;
+
+    if (mot->First_Frame == 0){
+        mot->RealAngle = single;
+        mot->Realcirnum = 0;
+        mot->First_Frame = 1;
+    }
+    else {
+        float delta = single - mot->RealAngle;
+        if (delta <= -180.0f)mot->Realcirnum += 1;
+        else if(delta > 180.0f)mot->Realcirnum -= 1;
+        mot->RealAngle = single;
+    }
 }
 
-void LK_Motor_ParaHandle(motor_t * mot){
-    uint8_t *d = mot->FeedbackData.RxData;
-    if(d[0]!=0x9C)return;
+void LK_Motor_ParaHandle(motor_t * mot,uint8_t *d){
     mot->FeedbackData.Temperature = (int8_t)d[1];
     mot->FeedbackData.Current = (int16_t)(d[2]|(d[3]<<8));
     mot->FeedbackData.RealSpeed = (int16_t)(d[4]|(d[5]<<8));
 }
 
 uint32_t LK_AngleToRaw(motor_t*mot,float angle){
-    int32_t delta = (int32_t)(angle * mot->Reductionratio * 100.0f);
-    int32_t half = (int32_t)(180.0f * mot->Reductionratio * 100.0f);
-    while (delta >  half) delta -= 2*half;
-    while (delta <= -half) delta += 2*half;
-    return (uint32_t)((int32_t)mot->ZeroRef+delta);
+    /* angle: targetAngle(°) -> 0xA6 angleControl(0.01°) */
+    float zero_out = (float)mot->ZeroRef / (100.0f * mot->Reductionratio);
+    float abs_out = angle + zero_out;    /* relative to the zero point of the encoder */
+    int32_t total = (int32_t)(abs_out * mot->Reductionratio * 100.0f);
+    int32_t range = (int32_t)(36000u * (uint32_t)mot->Reductionratio);
+    total %= range;
+    if (total < 0)total += range;
+    return (uint32_t)total;
+
+
 }
 
 uint8_t LK_ErrorState_To_MotorErrorMask(uint8_t lk_errorState){
@@ -166,13 +183,23 @@ void LK_Received_infoHandle(uint8_t CANx,uint32_t stdid, uint8_t aData[]){
         if (mot->id != Motor_ID || mot->CAN_ID != CANx)continue;
         if (mot->type != MOTOR_LK_MG8016)continue;
 
-        for (int j=0;j<8;j++)mot->FeedbackData.RxData[j]=aData[j];
         mot->FeedbackData.FrameCounter++;
         mot->FeedbackData.LastTick = HAL_GetTick();
-
-        mot->ErrorMask &= ~MOTOR_ERR_COMM_LOST;
+        mot->ErrorMask &= ~MOTOR_ERR_COMM_LOST;     // 清除掉线错误
         mot->Online = ONLINE;
-
+        
+        switch(aData[0]){
+            case 0x9A:LK_MotorState1_ParaHandle(mot,aData);break;
+            case 0x9C:LK_Motor_ParaHandle(mot, aData);break;
+            case 0x94:LK_SingleAngle_ParaHandle(mot,aData);break;
+            default: break;
+        }
+        
         return;
     }
+}
+
+float Motor_GetAngle(motor_t *mot){
+    float zero_out = (float)mot->ZeroRef / 100.0f / mot->Reductionratio;
+    return mot->Realcirnum*360.0f + mot->RealAngle - zero_out;
 }

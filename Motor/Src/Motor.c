@@ -11,9 +11,13 @@ void Motor_Init(void){
     MotortypeRegister(&Arm_Motor[1],FORWARD,MOTOR_LK_MG8016,6,2,CANSEND_1);
     MotortypeRegister(&Arm_Motor[2],FORWARD,MOTOR_LK_MG8016,6,3,CANSEND_1);
     
-    Arm_Motor[0].ZeroRef = 64777;
-    Arm_Motor[1].ZeroRef = 23911;
-    Arm_Motor[2].ZeroRef = 28480;
+    // Arm_Motor[0].ZeroRef = 64777;
+    // Arm_Motor[1].ZeroRef = 23911;
+    // Arm_Motor[2].ZeroRef = 28480;
+    /* 待测：encoderRaw */
+    Arm_Motor[0].ZeroRef = 0;
+    Arm_Motor[1].ZeroRef = 0;
+    Arm_Motor[2].ZeroRef = 0;
 
     for (int i=0;i<MNUM;i++){
         Motor_SetLimit(&Arm_Motor[i],MOTOR_LIMIT_MIN,MOTOR_LIMIT_MAX);
@@ -46,6 +50,9 @@ void MotortypeRegister(motor_t *mot, MotorDirection_t dir, motor_type type,
     mot->RealAngle = 0.0f;
     mot->TargetAngle = 0.0f;
     mot->ZeroRef = 0;
+    mot->Realcirnum = 0;
+    mot->First_Frame = 0;
+
     mot->SoftMinAngle = 0.0f;
     mot->SoftMaxAngle = 0.0f;
 
@@ -90,7 +97,7 @@ uint8_t Motor_IsArrived(motor_t *mot){
 
     mot->ArriveFrame = mot->FeedbackData.FrameCounter;
 
-    float err = mot->TargetAngle - mot->RealAngle;
+    float err = mot->TargetAngle - Motor_GetAngle(mot);
     if (err < MOTOR_ARRIVE_TOL && err > -MOTOR_ARRIVE_TOL){
         if(++(mot->ArriveCnt) >= MOTOR_ARRIVE_CNT)mot->Arrived = 1;
     }
@@ -105,27 +112,23 @@ void Motor_Poll(void){
     static uint8_t divider = 0;
     motor_t *mot;
 
-    if (++divider>=100){
+    if (++divider>=10){
         divider = 0;
         for (int i=0;i<MNUM;i++){
             LK_ReadMotorState1(&Arm_Motor[i]);
+            LK_ReadMotorState2(&Arm_Motor[i]);
             LK_ReadSingleAngle(&Arm_Motor[i]);
         }
     }
 
     for (int i=0;i<MNUM;i++){
         mot = &Arm_Motor[i];
-        LK_Motor_ParaHandle(mot);
-        LK_MotorState1_ParaHandle(mot);
-        LK_SingleAngle_ParaHandle(mot);
-
         Motor_FaultPoll(mot);
         Motor_Watchdog(mot);
         Motor_SoftStopPoll(mot);
-        if (Motor_IsError(mot)||mot->Online != ONLINE)continue;
+        if (Motor_IsError(mot) || mot->Online!=ONLINE)continue;
         Motor_AnglePoll(mot);
         Motor_IsArrived(mot);
-
     }
 }
 
@@ -195,10 +198,10 @@ void Motor_AnglePoll(motor_t *mot){
         if(++(mot->AngleResendCnt)<MOTOR_ANGLE_RESEND_MS)return;
     }
 
-    /* 就近转 */
-    uint32_t cur_raw = mot->ZeroRef + (uint32_t)(mot->RealAngle * mot->Reductionratio * 100.0f);
-    uint32_t span = 36000u * (uint32_t)mot->Reductionratio;
-    int32_t diff = (int32_t)(raw-cur_raw);
+    float cur_out = mot->Realcirnum*360.0f + mot->RealAngle;
+    int32_t cur_raw = (int32_t)(cur_out * mot->Reductionratio * 100.0f);
+    int32_t span = (int32_t)(36000u * (uint32_t)mot->Reductionratio);
+    int32_t diff = (int32_t)raw - cur_raw;
 
     while (diff >  (int32_t)(span / 2))diff -= (int32_t)span;
     while (diff <= -(int32_t)(span / 2))diff += (int32_t)span;

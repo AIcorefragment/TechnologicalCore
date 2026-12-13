@@ -30,7 +30,7 @@
 #define MOTOR_ARRIVE_TOL 0.5f
 #define MOTOR_ARRIVE_CNT 5
 
-#define MOTOR_MOVE_SPEED 20
+#define MOTOR_MOVE_SPEED 25
 
 typedef enum{
     MOTOR_NONE,
@@ -60,7 +60,6 @@ typedef struct{
     int16_t Current;
     int16_t Voltage;
     int16_t Temperature;
-    uint8_t RxData[8];
 }Motor_Feedback_Data;
 
 typedef struct{
@@ -88,6 +87,10 @@ typedef struct{
     float RealAngle;
     float TargetAngle;
     uint32_t ZeroRef;
+    uint32_t EncoderRaw;
+    int16_t Realcirnum;
+    uint8_t First_Frame;
+
     float SoftMinAngle;
     float SoftMaxAngle;
 
@@ -107,6 +110,7 @@ typedef struct{
 
 extern motor_t Arm_Motor[MNUM];
 
+float Motor_GetAngle(motor_t *mot);
 
 void Motor_Init(void);
 void MotortypeRegister(motor_t *mot,MotorDirection_t dir,motor_type type,uint8_t Reductionratio,uint32_t Motor_id,uint8_t Can_id);

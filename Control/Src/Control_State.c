@@ -2,6 +2,7 @@
 #include "Control_Init.h"
 #include "Control_Motor.h"
 #include "Control_Pose.h"
+#include "Motor.h"
 #include "main.h"
 #include "stdlib.h"
 
@@ -34,6 +35,14 @@ void State_Random(void){
 void State_Go(void){
     state = STATE_RUNNING;
     Motor_On();
+}
+
+void State_Home(void){
+    Motor_On();
+    for (int i=0;i<MNUM;i++){
+        Joint_SetAngle(i, 0.0f);
+    }
+    state = STATE_RUNNING;
 }
 
 void State_Stop(void){

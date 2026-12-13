@@ -15,11 +15,12 @@ void LK_SpeedControl(motor_t*mot,int32_t speed_control,int16_t iq_limit);   /* �
 void LK_iqControl(int16_t iq_control, uint8_t Motor_ID,uint8_t CAN_ID);     /* 调力矩 */
 
 void LK_ReadMotorState1(motor_t* mot);
+void LK_ReadMotorState2(motor_t* mot);
 void LK_ReadSingleAngle(motor_t *mot);
 
-void LK_MotorState1_ParaHandle(motor_t*mot);
-void LK_SingleAngle_ParaHandle(motor_t *mot);
-void LK_Motor_ParaHandle(motor_t *mot);
+void LK_MotorState1_ParaHandle(motor_t*mot, uint8_t *d);
+void LK_SingleAngle_ParaHandle(motor_t *mot, uint8_t *d);
+void LK_Motor_ParaHandle(motor_t *mot, uint8_t *d);
 
 void LK_SingleAngleControl_Spd(motor_t *mot,uint8_t dir,uint16_t max_speed, uint32_t angle_control);
 

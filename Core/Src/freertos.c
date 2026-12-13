@@ -37,6 +37,7 @@
 #include "LK_driver.h"
 #include "Control_IK.h"
 #include "Control_Motor.h"
+#include "usart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -137,6 +138,8 @@ __weak void Task_Init(void const * argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN Task_Init */
+	JustFloat_Init(&huart10);
+  UART_Receiver_Init(&huart10);
   Vofa_Init(Vofa_Command_Handler);
   UART_Receiver_Start();
   Control_Init();
@@ -156,11 +159,10 @@ __weak void Task_Init(void const * argument)
 
     Motor_Poll();
     State_Poll();
-
     if (!JustFloat_IsBusy())
     {
         const AIM_POSE *tp = State_Target();
-        float ch[20];
+        float ch[22];
         ch[0] = tp->x;  ch[1] = tp->y;  ch[2] = tp->z;
         ch[3] = tp->theta;  ch[4] = tp->phi;  ch[5] = tp->alpha;
         ch[6] = (float)State_Get();
@@ -179,7 +181,11 @@ __weak void Task_Init(void const * argument)
         ch[15] = pmin;  ch[16] = pmax;
         ch[17] = zmin;  ch[18] = zmax;
 
-        JustFloat_Send(ch, 19);
+        ch[19] = (float)Arm_Motor[0].EncoderRaw;
+        ch[20] = (float)Arm_Motor[1].EncoderRaw;
+        ch[21] = (float)Arm_Motor[2].EncoderRaw;
+
+        JustFloat_Send(ch, 22);
     }
     osDelay(1);
   }

@@ -30,7 +30,6 @@ extern Joint_t joint[JOINT_NUM];
 void Joint_Init(void);
 uint8_t Inverse_K(const AIM_POSE *pose);
 void Forward_K(AIM_POSE *pose);
-float Angle_Trans(float angle);
 void IK_ZWindow(float phi_deg,float *z_min, float *z_max);
 void IK_PhiWindow(float z, float *phi_min, float *phi_max);
 

@@ -44,8 +44,10 @@ void CANTransmit(FDCAN_HandleTypeDef *hfdcan,uint32_t std_id,uint8_t aData[]){
     TxHeader.MessageMarker = 0x00;
 
     if (HAL_FDCAN_AddMessageToTxFifoQ(hfdcan,&TxHeader,aData)!=HAL_OK){
-        HAL_FDCAN_Stop(hfdcan);
-        HAL_FDCAN_Start(hfdcan);
+        uint32_t retry = 0;
+        while (retry < 1000 && HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &TxHeader, aData)!=HAL_OK){
+            retry++;
+        }
     }
 }
 

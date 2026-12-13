@@ -96,10 +96,6 @@ uint8_t Inverse_K(const AIM_POSE *pose){
     return 1;
 }
 
-float Angle_Trans(float angle){
-    return angle>=PI/2?angle-PI:angle;
-}
-
 void Forward_K(AIM_POSE *pose){
     if (pose==NULL)return;
 
